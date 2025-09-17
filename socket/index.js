@@ -27,8 +27,8 @@ io.on("connection", (socket) => {
     Player.join(gameState, io, socket, player),
   )
 
-  socket.on("manager:createRoom", (password) =>
-    Manager.createRoom(gameState, io, socket, password),
+  socket.on("manager:createRoom", (password, quizId) =>
+    Manager.createRoom(gameState, io, socket, password, quizId),
   )
   socket.on("manager:kickPlayer", (playerId) =>
     Manager.kickPlayer(gameState, io, socket, playerId),
@@ -49,6 +49,21 @@ io.on("connection", (socket) => {
   socket.on("manager:showLeaderboard", () =>
     Manager.showLoaderboard(gameState, io, socket),
   )
+
+  // Debug console handlers
+  socket.on("ping", (timestamp) => {
+    socket.emit("pong", timestamp);
+  });
+
+  socket.on("debug:info", () => {
+    socket.emit("debug:response", {
+      socketId: socket.id,
+      connectedAt: new Date().toISOString(),
+      transport: socket.conn.transport.name,
+      upgraded: socket.conn.upgraded,
+      readyState: socket.conn.readyState
+    });
+  });
 
   socket.on("disconnect", () => {
     console.log(`user disconnected ${socket.id}`)

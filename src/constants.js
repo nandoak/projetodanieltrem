@@ -25,7 +25,7 @@ export const ANSWERS_ICONS = [Triangle, Rhombus, Circle, Square]
 export const GAME_STATES = {
   status: {
     name: "WAIT",
-    data: { text: "Waiting for the players" },
+    data: { text: "Aguardando os jogadores" },
   },
   question: {
     current: 1,
@@ -40,6 +40,7 @@ export const GAME_STATE_COMPONENTS = {
   SHOW_START: Start,
   SHOW_RESULT: Result,
   SHOW_PREPARED: Prepared,
+  FINISH: Podium,
 }
 
 export const GAME_STATE_COMPONENTS_MANAGER = {

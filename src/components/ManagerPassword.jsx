@@ -7,13 +7,20 @@ import { useEffect, useState } from "react"
 import { socket } from "@/context/socket"
 import logo from "@/assets/logo.svg"
 import toast from "react-hot-toast"
+import { getAllQuizzes } from "@/data/quizzes"
 
 export default function ManagerPassword() {
   const [loading, setLoading] = useState(false)
   const [password, setPassword] = useState("")
+  const [selectedQuiz, setSelectedQuiz] = useState("")
+  const quizzes = getAllQuizzes()
 
   const handleCreate = () => {
-    socket.emit("manager:createRoom", password)
+    if (!selectedQuiz) {
+      toast.error("Por favor, selecione um quiz")
+      return
+    }
+    socket.emit("manager:createRoom", password, selectedQuiz)
   }
 
   const handleKeyDown = (event) => {
@@ -42,13 +49,30 @@ export default function ManagerPassword() {
       <Image src={logo} className="mb-6 h-32" alt="logo" />
 
       <Form>
+        <div className="mb-4">
+          <label className="block text-sm font-medium text-gray-700 mb-2">
+            Selecione o Quiz:
+          </label>
+          <select
+            value={selectedQuiz}
+            onChange={(e) => setSelectedQuiz(e.target.value)}
+            className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-primary focus:border-primary"
+          >
+            <option value="">Escolha um quiz...</option>
+            {quizzes.map((quiz) => (
+              <option key={quiz.id} value={quiz.id}>
+                {quiz.name} - {quiz.difficulty}
+              </option>
+            ))}
+          </select>
+        </div>
         <Input
           type="password"
           onChange={(e) => setPassword(e.target.value)}
           onKeyDown={handleKeyDown}
-          placeholder="Manager password"
+          placeholder="Senha do administrador"
         />
-        <Button onClick={() => handleCreate()}>Submit</Button>
+        <Button onClick={() => handleCreate()}>Entrar</Button>
       </Form>
     </section>
   )

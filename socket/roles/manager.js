@@ -1,20 +1,32 @@
-import { GAME_STATE_INIT } from "../../config.mjs"
+import { GAME_STATE_INIT, getQuizConfig } from "../../config.mjs"
 import { abortCooldown, cooldown, sleep } from "../utils/cooldown.js"
 import deepClone from "../utils/deepClone.js"
 import generateRoomId from "../utils/generateRoomId.js"
 import { startRound } from "../utils/round.js"
 
 const Manager = {
-  createRoom: (game, io, socket, password) => {
-    if (game.password !== password) {
-      io.to(socket.id).emit("game:errorMessage", "Bad Password")
+  createRoom: (game, io, socket, password, quizId) => {
+    // Get quiz configuration
+    let quizConfig
+    try {
+      quizConfig = getQuizConfig(quizId)
+    } catch (error) {
+      io.to(socket.id).emit("game:errorMessage", "Quiz não encontrado")
+      return
+    }
+
+    if (quizConfig.password !== password) {
+      io.to(socket.id).emit("game:errorMessage", "Senha incorreta")
       return
     }
 
     if (game.manager || game.room) {
-      io.to(socket.id).emit("game:errorMessage", "Already manager")
+      io.to(socket.id).emit("game:errorMessage", "Já existe um administrador")
       return
     }
+
+    // Update game state with selected quiz
+    Object.assign(game, quizConfig)
 
     let roomInvite = generateRoomId()
     game.room = roomInvite
@@ -23,7 +35,7 @@ const Manager = {
     socket.join(roomInvite)
     io.to(socket.id).emit("manager:inviteCode", roomInvite)
 
-    console.log("New room created: " + roomInvite)
+    console.log("New room created: " + roomInvite + " with quiz: " + quizId)
   },
 
   kickPlayer: (game, io, socket, playerId) => {
@@ -91,7 +103,8 @@ const Manager = {
 
   showLoaderboard: (game, io, socket) => {
     if (!game.questions[game.currentQuestion + 1]) {
-      socket.emit("game:status", {
+      // Enviar pódio para todos os jogadores da sala (incluindo manager)
+      io.to(game.room).emit("game:status", {
         name: "FINISH",
         data: {
           subject: game.subject,

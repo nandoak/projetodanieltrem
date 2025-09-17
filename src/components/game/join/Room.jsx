@@ -34,9 +34,9 @@ export default function Room() {
       <Input
         onChange={(e) => setRoomId(e.target.value)}
         onKeyDown={handleKeyDown}
-        placeholder="PIN Code here"
+        placeholder="Código PIN aqui"
       />
-      <Button onClick={() => handleLogin()}>Submit</Button>
+      <Button onClick={() => handleLogin()}>Entrar</Button>
     </Form>
   )
 }
